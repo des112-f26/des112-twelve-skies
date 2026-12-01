@@ -55,11 +55,9 @@ page = f"""<!doctype html>
   /* ---- The app: fixed at iPhone size (390 x 844) on desktop ---- */
   #app {{ position: relative; overflow: hidden; flex-shrink: 0; width: 390px; height: 844px; }}
   /* ---- On a phone the app fills the screen ---- */
-  body.phone {{ position: fixed; top: 0; left: 0; right: 0; overflow: hidden; overscroll-behavior: none; background: transparent; }}   /* one fixed layer: no page scrolling or bounce (needed by Home Screen apps) */
-  html.phone {{ background: var(--ground, #1D1850); }}   /* any edge iOS won't let the app draw matches the ground at the bottom of the sky */
+  body.phone {{ position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #1D1850; }}
   body.phone .page {{ margin: 0; padding: 0; }}
   body.phone #brand {{ display: none; }}
-  #safe-probe {{ position: fixed; top: 0; left: 0; width: 0; height: 100vh; height: 100lvh; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }}   /* measures the notch, home bar and screen height */
   .noscript {{ color: #2B1D45; font: 16px/1.5 system-ui, sans-serif; padding: 24px; max-width: 420px; text-align: center; }}
 </style>
 </head>
@@ -68,7 +66,6 @@ page = f"""<!doctype html>
 <header id="brand"><img src="brand/twelve-skies-wordmark-light.svg" alt="Twelve Skies" width="233" height="44"></header>
 <main id="app" aria-label="Twelve Skies app"></main>
 </div>
-<div id="safe-probe" aria-hidden="true"></div>
 <noscript><p class="noscript">Twelve Skies needs JavaScript turned on.</p></noscript>
 <template id="dc-template">
 {template}
@@ -84,12 +81,8 @@ page = f"""<!doctype html>
   // Phones (and the Home Screen app) fill the screen. Everything else shows the app at exactly 390 x 844.
   var APP_W = 390, APP_H = 844;
   var app = document.getElementById('app');
-  var probe = document.getElementById('safe-probe');
-  function isStandalone() {{
-    return window.navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
-  }}
   function isPhone() {{
-    var standalone = isStandalone();
+    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
     var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     var shortSide = Math.min(screen.width, screen.height);
     return standalone || (coarse && shortSide < 600);
@@ -97,25 +90,9 @@ page = f"""<!doctype html>
   function frame() {{
     var phone = isPhone();
     document.body.classList.toggle('phone', phone);
-    document.documentElement.classList.toggle('phone', phone);
     document.body.classList.toggle('show-brand', !phone && window.innerHeight >= APP_H + 48 + 64);
-    if (phone) {{
-      // The sky fills the whole screen, including behind Safari's toolbar. The content stays in the part iOS reports as
-      // visible (innerHeight), clear of the notch / Dynamic Island at the top and the home bar or toolbar at the bottom.
-      var cs = getComputedStyle(probe);
-      var seen = window.innerHeight, full = Math.max(seen, parseFloat(cs.height) || 0);
-      var standalone = isStandalone();
-      if (standalone) {{
-        // A Home Screen app always covers the whole screen, but iOS can report the height short by the status bar
-        // (which left a dark strip at the bottom). Use the real screen height instead.
-        var portrait = window.innerHeight >= window.innerWidth;
-        var screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-        if (screenH > full) full = screenH;
-      }}
-      var safeT = parseFloat(cs.paddingTop) || 0, safeB = Math.max(parseFloat(cs.paddingBottom) || 0, full - seen);
-      return {{ frameW: Math.round(window.innerWidth), frameH: Math.round(full), safeTop: Math.round(safeT), safeBottom: Math.round(safeB) }};
-    }}
-    return {{ frameW: APP_W, frameH: APP_H, safeTop: 0, safeBottom: 0 }};
+    if (phone) return {{ frameW: Math.round(window.innerWidth), frameH: Math.round(window.innerHeight) }};
+    return {{ frameW: APP_W, frameH: APP_H }};
   }}
   function size(f) {{ app.style.width = f.frameW + 'px'; app.style.height = f.frameH + 'px'; }}
   var params = new URLSearchParams(location.search);
@@ -124,13 +101,7 @@ page = f"""<!doctype html>
   if (params.get('screen')) props.startScreen = params.get('screen');   // e.g. ?screen=zodiac opens a page directly
   var appHandle = DCLite.start({{ template: document.getElementById('dc-template'), component: Component, mount: app, props: function () {{ return props; }} }});
   var t = null;
-  function onResize() {{ clearTimeout(t); t = setTimeout(function () {{ var nf = frame(); if (nf.frameW === props.frameW && nf.frameH === props.frameH && nf.safeTop === props.safeTop && nf.safeBottom === props.safeBottom) return; size(nf); Object.assign(props, nf); appHandle.setProps(nf); }}, 80); }}
-  function syncGround() {{
-    var stop = app.querySelector('#hillNear stop:last-child');
-    if (stop) document.documentElement.style.setProperty('--ground', stop.getAttribute('stop-color'));
-  }}
-  syncGround();
-  if (window.MutationObserver) new MutationObserver(syncGround).observe(app, {{ subtree: true, attributes: true, attributeFilter: ['stop-color'] }});
+  function onResize() {{ clearTimeout(t); t = setTimeout(function () {{ var nf = frame(); size(nf); appHandle.setProps(nf); }}, 80); }}
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
