@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Twelve Skies web app from the design file.
 
-    python3 build/build.py            # reads src/Main.dc.html, writes index.html
+    python3 build/build.py            # reads src/Main.dc.html, writes docs/app/index.html
 
 The result is one static index.html (plus the icon and manifest beside it) that runs
 on GitHub Pages or any static host. No server, build tools or API keys are needed.
@@ -10,7 +10,7 @@ import json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src' / 'Main.dc.html'
-OUT = ROOT / 'index.html'
+OUT = ROOT / 'docs' / 'app' / 'index.html'
 
 src = SRC.read_text(encoding='utf-8')
 a = src.index('<x-dc>'); b = src.index('</x-dc>') + len('</x-dc>')
