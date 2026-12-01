@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twelve Skies</title>
+<link rel="icon" href="assets/brand/app-icon-1024.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, dreamy, personal — the same quiet night the app lives in.
+   IDEA: the site is one long night sky; each section is a star you scroll down to.
+   PICTURE: the real app on phone frames, the real icon and wordmark — nothing redrawn.
+   COLOUR and TYPE: night #1D1850 ground, lavender ink #F7F2FF, the four memory colours as accents; Outfit, like the app.
+   LAYOUT: sticky section row, full-width bands, phone screens beside short text, stacking under 760px. */
+:root{color-scheme:dark;--bg:#1D1850;--deep:#151240;--card:#272163;--line:rgba(247,242,255,.14);--ink:#F7F2FF;--soft:#C9BEEA;
+  --pink:#FF8FC0;--gold:#FFD45E;--blue:#7CB4FF;--lav:#C9A9FF}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Outfit,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(1200px 700px at 50% -10%,#4A3A96 0,transparent 60%),radial-gradient(900px 600px at 50% 110%,rgba(224,106,170,.18),transparent 70%);background-attachment:fixed}
+a{color:var(--ink)}
+img{max-width:100%;display:block}
+h1,h2,h3{font-weight:500;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,5vw,48px);font-weight:400}
+h3{font-size:22px}
+p{margin:0 0 12px;max-width:66ch}
+.muted{color:var(--soft)}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.kicker{display:flex;gap:10px;align-items:center;color:var(--soft);font-size:15px;margin-bottom:14px}
+.kicker::before{content:"";width:10px;height:10px;background:var(--gold);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:rgba(21,18,64,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:10px max(5vw,16px);max-width:1280px;margin:0 auto;align-items:center}
+nav .home{padding:4px;margin-right:8px;background:none}nav .home img{width:120px;display:block}
+nav a{flex:none;text-decoration:none;color:var(--soft);font-size:15px;padding:8px 12px;border-radius:999px}
+nav a:hover,nav a:focus-visible{color:var(--ink);background:var(--card)}
+.scroll{overflow-x:auto;scrollbar-width:none}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:999px;font:500 16px Outfit,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.btn.primary{background:linear-gradient(90deg,#E06AAA,#9B63EC);border:0}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+a:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;min-height:min(82vh,760px)}
+.hero .mark{width:min(620px,100%);margin:0 0 18px -1.5%}
+.hero .icon{width:min(360px,80%);justify-self:center;border-radius:22.4%;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+/* placeholders */
+.pending{border:1.5px dashed rgba(201,169,255,.5);border-radius:20px;padding:20px 22px;color:var(--soft);background:rgba(39,33,99,.45)}
+.pending strong{color:var(--ink);font-weight:500}
+.pending ul{margin:8px 0 0;padding-left:20px}
+.pending br+*{margin-top:4px}
+.pitch{font-size:clamp(19px,2vw,23px);line-height:1.45;font-weight:300;max-width:34em;margin:0}
+.question{font-size:clamp(30px,4.4vw,46px);max-width:22ch;margin-bottom:clamp(28px,4vw,44px)}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.qgrid .panel{border-top:3px solid var(--c)}.qgrid h3{margin-bottom:10px}.qgrid p{margin:0}
+@media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}}
+.slots{display:grid;gap:14px}
+.slots.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.slots .pending{min-height:120px;font-size:15px}
+.sub{font-size:24px;font-weight:400;margin:clamp(32px,4vw,48px) 0 16px}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 10px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.tag.sum{background:rgba(124,180,255,.18);color:#BFDDFF}
+.roots{margin:14px 0 0;font-size:15px;color:var(--soft)}
+.tag.inf{background:rgba(255,154,92,.16);color:#FFB07A}
+.tag.pr{background:rgba(255,212,94,.18);color:var(--gold)}
+.steps{list-style:none;margin:0;padding:0;position:relative}
+.steps::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--gold),var(--pink),var(--blue),var(--lav));opacity:.5}
+.steps>li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:20px;padding-bottom:clamp(28px,4vw,40px)}
+.steps h3{font-size:24px;font-weight:400;margin:2px 0 10px}
+.step-dot{width:24px;height:24px;margin-top:4px;background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 8px var(--c))}
+.steps a{color:var(--gold)}
+.fb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:6px}
+.fb .panel{padding:16px}.fb p{margin:4px 0 0;font-size:15px}
+@media(max-width:1000px){.slots.five{grid-template-columns:repeat(3,minmax(0,1fr))}.fb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.slots.five,.slots.two,.fb{grid-template-columns:minmax(0,1fr)}.slots .pending{min-height:0}}
+.theme{display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:400;margin:28px 0 14px}
+.theme span{font-size:14px;color:var(--gold);font-weight:500}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.rgrid.five{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.rimg{display:block;width:100%;height:200px;padding:12px;border:0;background:#120f38;cursor:zoom-in}
+.rimg img{width:100%;height:100%;object-fit:contain}
+.rcard figcaption{text-align:left;margin:0;padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.rcard h4{margin:0;font-size:17px;font-weight:500;display:flex;gap:8px;align-items:baseline}
+.rnum{font-size:13px;color:var(--soft);font-weight:400}
+.rcard p{margin:0;font-size:15px;color:var(--soft);line-height:1.5}
+.rsrc{margin-top:auto;font-size:14px;color:var(--gold);overflow-wrap:anywhere}
+.qlist ol{margin:10px 0 0;padding-left:22px;color:var(--soft)}.qlist li{margin-bottom:4px}
+.ivtools{display:flex;justify-content:flex-end;margin:16px 0 12px}
+.ivgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;align-items:start}
+.iv{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:20px}
+.iv summary{cursor:pointer;list-style:none;padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;min-height:44px}
+.iv summary::-webkit-details-marker{display:none}
+.iv summary::after{content:"+";grid-row:1/3;grid-column:2;font-size:24px;color:var(--soft)}
+.iv[open] summary::after{content:"–"}
+.ivn{font-size:13px;color:var(--soft)}.ivname{font-size:20px;grid-column:1}.ivc{font-size:14px;color:var(--c);grid-column:1}
+.qa{list-style:none;margin:0;padding:0 18px 18px;display:grid;gap:12px}
+.qa .q{display:block;font-size:13px;color:var(--soft)}.qa .a{display:block;font-size:15px}
+.findings{margin-top:18px;border-left:3px solid var(--gold)}.findings h3{margin-bottom:8px}.findings p{margin:0}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.sk{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.sk.chosen{border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,212,94,.18)}
+.skimg{display:block;width:100%;height:260px;padding:14px;border:0;background:#E9E6E1;cursor:zoom-in}
+.skimg img{width:100%;height:100%;object-fit:contain}
+.skimg.big{height:auto;border-radius:20px;padding:16px}
+.skbody{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px}
+.sk h3{font-size:19px;font-weight:500;display:flex;flex-direction:column;gap:2px}
+.sk p{margin:0;font-size:15px;color:var(--soft);line-height:1.5}
+.selected{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(40px,5vw,64px);padding:clamp(20px,3vw,36px);border-radius:28px;background:var(--card);border:2px solid var(--gold)}
+.selfig{display:flex;align-items:center;gap:14px;justify-content:center}
+.selfig figure{flex:0 1 220px}.selfig .phone{width:100%}
+.arrow{font-size:28px;color:var(--gold);flex:none}
+.seltitle{font-size:clamp(28px,3.4vw,38px);font-weight:400;margin-bottom:14px}
+div.roots{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:rgba(124,180,255,.08);border:1px solid rgba(124,180,255,.22);font-size:15px}
+div.roots ul{margin:10px 0;padding-left:18px;color:var(--soft)}div.roots li{margin-bottom:4px}div.roots p{margin:0}
+@media(max-width:860px){.selected{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.skimg{height:300px}.selfig figure{flex-basis:44%}}
+.panel.rsummary{border-left:3px solid var(--gold);padding:clamp(20px,3vw,32px)}
+.rsummary h3{font-size:24px;font-weight:400;margin-bottom:14px}
+.rsummary p{max-width:70ch;margin:0 0 14px}.rsummary p:last-child{margin:0}
+.tag.v1{background:rgba(255,143,192,.18);color:var(--pink)}
+.tag.final{background:rgba(255,212,94,.18);color:var(--gold)}
+.tag.rev{background:rgba(201,169,255,.18);color:var(--lav);margin-bottom:8px}
+.steps .tag{margin-bottom:8px}
+.v1grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px}
+.v1shot{margin:0}.v1img{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.v1img img{width:100%;height:auto;filter:drop-shadow(0 14px 28px rgba(0,0,0,.35))}
+.v1shot figcaption{text-align:left;margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.v1shot figcaption strong{color:var(--ink);font-weight:500;font-size:15px}.v1shot figcaption span{font-size:14px}
+.fblist{display:grid;gap:18px;margin-top:14px}
+.fbc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:22px;padding:clamp(18px,2.6vw,28px)}
+.fbk{font-size:14px;color:var(--c);font-weight:500}
+.fbc h4{font-size:22px;font-weight:400;margin:2px 0 10px}
+.fbc p{font-size:16px}
+.fbq{font-style:italic;color:var(--soft);border-left:2px solid var(--c);padding-left:12px}
+.fbrow{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.fbrow figure{flex:1 1 0}.fbrow .phone{width:100%}
+.fbrow .skimg.big{height:auto;border-radius:20px}
+@media(max-width:900px){.fbc{grid-template-columns:minmax(0,1fr)}.fbrow{max-width:460px}}
+@media(max-width:700px){.v1grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rounds{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.round{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px}
+.rn{font-size:14px;color:var(--lav);font-weight:500;padding-top:3px}
+.round h4{font-size:18px;font-weight:500;margin:0 0 6px}
+.round p{font-size:15px;margin:0 0 6px}.round .chg{color:var(--soft);margin:0}.round a{color:var(--gold)}
+code.exact{background:rgba(255,212,94,.15);color:var(--gold);padding:1px 8px;border-radius:6px;font-size:14px}
+.plist{display:grid;gap:18px;margin-top:16px}
+.pcard{background:var(--card);border:1px solid var(--line);border-top:3px solid #FF9A5C;border-radius:22px;padding:clamp(18px,2.6vw,28px)}
+.pnum{font-size:14px;color:#FF9A5C;font-weight:500}
+.pcard h4{font-size:22px;font-weight:400;margin:2px 0 10px}
+.prompt{margin:10px 0 18px;padding:16px 18px;border-left:3px solid var(--gold);background:rgba(11,17,48,.55);border-radius:0 14px 14px 0;white-space:pre-wrap;font-size:15px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.pmeta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.pmeta h5{font-size:14px;font-weight:500;color:var(--soft);margin:0 0 6px}
+.pmeta p,.pmeta li{font-size:15px}.pmeta ul{margin:0;padding-left:18px}.pmeta li{margin-bottom:4px}.pmeta ul ul{margin-top:4px}
+.pmeta code{font-size:13px;color:var(--gold)}
+.plink a,.fbk a{color:var(--gold)}
+@media(max-width:800px){.pmeta{grid-template-columns:minmax(0,1fr)}.round{grid-template-columns:minmax(0,1fr);gap:4px}}
+.flow{margin:0}
+.flowbtn{position:relative;display:block;width:100%;padding:clamp(10px,1.5vw,18px);border:1px solid var(--line);border-radius:24px;background:#fff;cursor:zoom-in}
+.flowbtn img{width:100%;height:auto;border-radius:12px}
+.flowhint{position:absolute;right:20px;bottom:20px;background:#1D1850;color:#F7F2FF;font:500 15px Outfit,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.flow figcaption{text-align:left;font-size:16px;max-width:70ch;margin-top:14px}
+dialog.fv{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;background:#fff;display:none;flex-direction:column}
+dialog.fv[open]{display:flex}
+.fvbar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#1D1850;color:var(--soft);font-size:14px}
+.fvbar span{flex:1}
+.fvbar button{position:static;width:auto;height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Outfit,sans-serif;cursor:pointer}
+.fvscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;cursor:grab;touch-action:pan-x pan-y pinch-zoom}
+.fvscroll img{display:block;width:100%;height:100%;object-fit:contain;max-width:none;max-height:none;border-radius:0;margin:0 auto;cursor:zoom-in}
+.fvscroll.zoomed img{width:auto;height:auto;object-fit:fill;cursor:grab}
+@media(max-width:600px){.fvbar span{display:none}.flowhint{right:12px;bottom:12px;font-size:13px}}
+/* section heads */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+/* features */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(28px,4vw,48px) 0;border-top:1px solid var(--line)}
+.feature:nth-of-type(even) .shots{order:-1}
+.feature h3{font-size:28px;font-weight:400;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 14px currentColor}
+.feature ul{padding-left:18px;margin:8px 0 0;color:var(--soft)}
+.feature li{margin-bottom:4px}
+.shots{display:flex;gap:16px;justify-content:center;align-items:flex-start}
+.phone{flex:0 1 250px;border-radius:30px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.4);background:#000;cursor:zoom-in;padding:0}
+.phone img{width:100%}
+.shots figure{flex:0 1 250px}.shots figure .phone{width:100%}
+.wide{border-radius:20px;overflow:hidden;border:1px solid var(--line);cursor:zoom-in;padding:0;background:none}
+figcaption{font-size:14px;color:var(--soft);margin-top:8px;text-align:center}
+figure{margin:0}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.rail figure{flex:0 0 min(230px,62vw);scroll-snap-align:start}
+.rail .phone{width:100%}
+.railnav{display:flex;gap:8px;justify-content:flex-end}
+.railnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+/* video + demo */
+.demo{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.video{border-radius:30px;overflow:hidden;border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.45);background:#000;aspect-ratio:660/1428}
+.video video{width:100%;height:100%;display:block;object-fit:cover}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:26px;padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--line);width:fit-content;max-width:100%;text-align:center}
+.qrbox figcaption{margin:0;font-size:17px;color:var(--ink);font-weight:500}
+#qr{width:240px;height:240px;max-width:100%;flex:none;background:#fff;border-radius:16px;padding:0;display:grid;place-items:center;color:#2B1D45;font-size:14px;text-align:center}
+#qr svg{width:100%;height:100%}
+#qr.empty{background:rgba(247,242,255,.06);border:1.5px dashed rgba(201,169,255,.5);color:var(--soft)}
+/* identity */
+.idgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.panel.light{background:#F7F2FF;color:#2B1D45}
+.panel h3{margin-bottom:6px}
+.spec{font-size:14px;color:var(--soft)}
+.iconshow{display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap;margin:14px 0}
+.iconshow img{border-radius:22.4%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.why .panel{border-left:3px solid var(--gold)}
+.concepts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.concept{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.concept.chosen{border:2px solid var(--gold);box-shadow:0 0 40px rgba(255,212,94,.18)}
+.concept img{border-radius:12px}
+.badge{align-self:flex-start;font-size:13px;font-weight:500;padding:4px 12px;border-radius:999px;background:var(--gold);color:#2B1D45}
+.concept h3{font-size:20px}
+.concept p{font-size:15px;color:var(--soft);margin:0}
+.icons3 .concept img{border-radius:22.4%;width:70%;margin:0 auto}
+.refl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.refl .panel{border-top:3px solid var(--c)}
+.refl h3{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.refl h3::before{content:"";width:12px;height:12px;flex:none;background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.refl p{margin:0}
+.credits{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+dl.panel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px;margin:0}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);background:var(--deep)}
+.foot{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:center}
+.ficon{width:64px;border-radius:22.4%}
+.fmark{width:200px;border-radius:8px}
+.foot .btns{margin-left:auto}
+@media(max-width:860px){.refl,.credits{grid-template-columns:minmax(0,1fr)}.foot .btns{margin-left:0}}
+@media(max-width:600px){dl.panel{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:10px}}
+/* lightbox */
+dialog{border:0;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog::backdrop{background:rgba(11,17,48,.88)}
+dialog img{max-width:96vw;max-height:88vh;border-radius:14px}
+dialog button{position:fixed;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+@media(max-width:860px){.hero,.head,.feature,.demo,.idgrid,.why{grid-template-columns:minmax(0,1fr)}.feature:nth-of-type(even) .shots{order:0}.hero{min-height:0}.hero .icon{width:min(240px,60%);order:-1;justify-self:start}.demo .video{max-width:300px;margin:0 auto}.concepts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav .home img{width:96px}.phone{flex-basis:46%}.shots{gap:10px}.qrbox{justify-content:center}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div class="scroll">
+  <a href="#top" class="home" aria-label="Twelve Skies, back to top"><img src="assets/brand/wordmark-constellation-dark.svg" alt=""></a>
+  <a href="#question">Question</a><a href="#research">Research</a><a href="#ideas">Ideas</a><a href="#process">Process</a><a href="#app">The App</a><a href="#reflection">Reflection</a>
+</div></nav>
+
+<!-- 01 · HERO -->
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <img class="mark" src="assets/brand/wordmark-constellation-dark.svg" alt="Twelve Skies wordmark">
+    <p class="pitch">Twelve Skies is an interactive cultural time app that connects the changing colors of the sky with personal memories, family traditions, and the traditional Chinese Zodiac Hours.</p>
+    <div class="btns">
+      <a class="btn primary" data-link="LIVE_DEMO_URL" href="#">View Live Demo</a>
+      <a class="btn" data-link="GITHUB_REPO_URL" href="#">GitHub Repo</a>
+    </div>
+  </div>
+  <img class="icon" src="assets/brand/app-icon-1024.png" alt="Twelve Skies app icon: memory stars joined into clock hands on a night sky">
+</div></header>
+
+<!-- 02 · THE QUESTION -->
+<section class="band" id="question"><div class="wrap">
+  <div class="kicker">The question</div>
+  <h2 class="question">How can we experience time beyond numbers and connect it with nature, personal memories, and cultural traditions?</h2>
+  <div class="qgrid">
+    <div class="panel" style="--c:var(--gold)"><h3>My angle</h3><p>I wanted to explore how time can be experienced emotionally and culturally rather than simply measured by a traditional clock. My design uses changing sky colors, interactive constellations, personal memories, and traditional Chinese time periods to create a more meaningful experience of time.</p></div>
+    <div class="panel" style="--c:var(--pink)"><h3>Who I designed for</h3><p>Twelve Skies is designed for people who want to experience time in a more personal and meaningful way, especially students and people living away from their families who want to stay connected to their memories, cultural backgrounds, and family traditions.</p></div>
+  </div>
+</div></section>
+
+<!-- 03 · RESEARCH -->
+<section class="band" id="research"><div class="wrap">
+  <div class="head"><div><div class="kicker">Research</div><h2>Interviews and cultural time</h2></div>
+    <div><p class="muted">Every image from my research lives on the full Are.na board.</p>
+      <a class="btn primary" data-link="ARENA_URL" href="#">Open the full Are.na board ↗</a></div></div>
+
+  <div class="panel rsummary">
+    <h3>Research Summary</h3>
+    <p>My research focused on how colors, shapes, natural light, and movement can represent time. I explored different clock interfaces, changing sky colors, and visual representations of time. These examples inspired me to create a clock that changes its appearance throughout the day.</p>
+    <p>I also researched five cultural examples of time, including the Chinese zodiac time system, the Japanese seasonal calendar, sundials, Islamic prayer times, and traditional calendars. This research helped me understand that time is not only measured by numbers but also connected to nature, culture, and traditions.</p>
+    <p>Through my five user interviews, I learned that people experience time through daily routines, family gatherings, personal memories, and seasonal changes. These findings helped me develop Twelve Skies, combining a Color Changing Clock with Time Constellation, Family Traditions, and Zodiac Hours to create a more personal, interactive, and meaningful experience of time.</p>
+  </div>
+
+  <h3 class="sub">Five user interviews</h3>
+  <div class="qlist panel"><strong>The five questions I asked everyone</strong><ol><li>How do you usually keep track of time in your daily life?</li><li>How is time important in your culture?</li><li>Are there any traditions or activities in your culture that are related to time?</li><li>Do you think time is represented differently in different cultures? Why?</li><li>How do you personally experience the passage of time?</li></ol></div>
+  <div class="ivtools"><button class="btn" id="ivall" type="button">Open all interviews</button></div>
+  <div class="ivgrid">
+    <details class="iv" style="--c:var(--pink)"><summary><span class="ivn">Interview 01</span><span class="ivname">Jennifer</span><span class="ivc">Mexican</span></summary><ol class="qa"><li><span class="q">Q1. How do you usually keep track of time in your daily life?</span><span class="a">I usually check my phone and use reminders when I have important things to do.</span></li><li><span class="q">Q2. How is time important in your culture?</span><span class="a">I think time is important because we have work and school, but spending time with family is also important.</span></li><li><span class="q">Q3. Are there any traditions or activities in your culture that are related to time?</span><span class="a">Yes, we celebrate the Day of the Dead every year. It is a special time when families remember their loved ones.</span></li><li><span class="q">Q4. Do you think time is represented differently in different cultures? Why?</span><span class="a">Yes, because different cultures have their own holidays and ways of celebrating important dates.</span></li><li><span class="q">Q5. How do you personally experience the passage of time?</span><span class="a">Time goes by quickly when I am with my family and friends.</span></li></ol></details>
+    <details class="iv" style="--c:var(--gold)"><summary><span class="ivn">Interview 02</span><span class="ivname">Xiaoqi</span><span class="ivc">Chinese</span></summary><ol class="qa"><li><span class="q">Q1. How do you usually keep track of time in your daily life?</span><span class="a">I usually use my iPhone calendar to organize my schedule.</span></li><li><span class="q">Q2. How is time important in your culture?</span><span class="a">Time is important because I have to manage school, work, and free time.</span></li><li><span class="q">Q3. Are there any traditions or activities in your culture that are related to time?</span><span class="a">Chinese New Year is an important tradition in my culture. My family celebrates it based on the traditional Chinese calendar.</span></li><li><span class="q">Q4. Do you think time is represented differently in different cultures? Why?</span><span class="a">Yes, because people from different cultures may have different schedules and ways of celebrating important events.</span></li><li><span class="q">Q5. How do you personally experience the passage of time?</span><span class="a">Time feels faster when I am having fun and slower when I am bored.</span></li></ol></details>
+    <details class="iv" style="--c:var(--blue)"><summary><span class="ivn">Interview 03</span><span class="ivname">Yuhui</span><span class="ivc">Chinese</span></summary><ol class="qa"><li><span class="q">Q1. How do you usually keep track of time in your daily life?</span><span class="a">I usually check the time on my phone and set alarms to remind myself of important things.</span></li><li><span class="q">Q2. How is time important in your culture?</span><span class="a">I think time is important because it helps me plan my day and make time for family.</span></li><li><span class="q">Q3. Are there any traditions or activities in your culture that are related to time?</span><span class="a">The Mid-Autumn Festival is an important tradition. My family gathers to enjoy mooncakes and appreciate the full moon.</span></li><li><span class="q">Q4. Do you think time is represented differently in different cultures? Why?</span><span class="a">Yes, because cultures can have different traditions, holidays, and ways of understanding time.</span></li><li><span class="q">Q5. How do you personally experience the passage of time?</span><span class="a">I experience time through changes in the seasons. When the weather changes, I feel like another part of the year has passed.</span></li></ol></details>
+    <details class="iv" style="--c:var(--lav)"><summary><span class="ivn">Interview 04</span><span class="ivname">Mafer</span><span class="ivc">Mexican</span></summary><ol class="qa"><li><span class="q">Q1. How do you usually keep track of time in your daily life?</span><span class="a">I usually look at my phone or smartwatch to check the time.</span></li><li><span class="q">Q2. How is time important in your culture?</span><span class="a">Time is important because I need to balance school, work, and my personal life.</span></li><li><span class="q">Q3. Are there any traditions or activities in your culture that are related to time?</span><span class="a">My family celebrates Christmas together every year. We usually have a family dinner on Christmas Eve.</span></li><li><span class="q">Q4. Do you think time is represented differently in different cultures? Why?</span><span class="a">Yes, because some people follow strict schedules while others organize their days differently.</span></li><li><span class="q">Q5. How do you personally experience the passage of time?</span><span class="a">I notice time passing when I celebrate birthdays or look at old family photos.</span></li></ol></details>
+    <details class="iv" style="--c:#FF9A5C"><summary><span class="ivn">Interview 05</span><span class="ivname">Emily</span><span class="ivc">American</span></summary><ol class="qa"><li><span class="q">Q1. How do you usually keep track of time in your daily life?</span><span class="a">I usually use my phone and Google Calendar to organize my daily schedule.</span></li><li><span class="q">Q2. How is time important in your culture?</span><span class="a">Time is important because I have to manage school, work, and free time.</span></li><li><span class="q">Q3. Are there any traditions or activities in your culture that are related to time?</span><span class="a">New Year&#x27;s Eve is a tradition related to time. People count down to midnight to celebrate the new year.</span></li><li><span class="q">Q4. Do you think time is represented differently in different cultures? Why?</span><span class="a">Yes, because people from different cultures may have different schedules and ways of celebrating important events.</span></li><li><span class="q">Q5. How do you personally experience the passage of time?</span><span class="a">Time feels faster when I am having fun and slower when I am bored.</span></li></ol></details>
+  </div>
+  <div class="panel findings"><h3>What I learned</h3><p>Through these five interviews, I learned that people experience time in different ways. Some people use phones and calendars to manage their daily schedules, while others connect time with family traditions, holidays, and seasonal changes. I also noticed that time can feel faster or slower depending on what people are doing. These findings inspired me to design a Color Changing Clock that represents time through colors, light, and changes in nature.</p></div>
+
+  <h3 class="sub">Visual research</h3>
+  <h4 class="theme"><span>Theme 1</span>Color &amp; Natural Light</h4>
+  <div class="rgrid">
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/01-sky-color-gradients.jpg" alt="Sky Color Gradients" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">1</span>Sky Color Gradients</h4><p>This example shows how sky colors naturally change throughout the day. It inspired the changing background colors in my app.</p><a class="rsrc" href="https://www.singtel.com/personal/singtel-blog/color-os-oppo" target="_blank" rel="noopener">Singtel blog · OPPO ColorOS ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/02-glassmorphism-clock.jpg" alt="Glassmorphism Clock" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">2</span>Glassmorphism Clock</h4><p>The combination of colorful gradients and a transparent clock inspired the soft colors and layered visual style of my interface.</p><a class="rsrc" href="https://www.behance.net/gallery/142675021/Glassmorphism-Clock" target="_blank" rel="noopener">Behance ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/03-seven-hours-of-a-sunset.jpg" alt="Seven Hours of a Sunset" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">3</span>Seven Hours of a Sunset</h4><p>This photograph captures the changing colors of the sky over several hours. It inspired me to represent the passage of time through natural light and color transitions.</p><a class="rsrc" href="https://petapixel.com/2012/10/15/7-colorful-hours-of-a-sunset-captured-in-a-single-photograph/" target="_blank" rel="noopener">PetaPixel · photo by Isil Karanfil ↗</a></figcaption></figure>
+    </div>
+  <h4 class="theme"><span>Theme 2</span>Time &amp; Visual Expression</h4>
+  <div class="rgrid">
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/04-spiral-clock.jpg" alt="Spiral Clock" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">4</span>Spiral Clock</h4><p>The repeating spiral clock presents time as a continuous cycle rather than a simple linear measurement.</p><a class="rsrc" href="https://indico.cern.ch/event/1258750/contributions/5287204/attachments/2740055/4766520/MPA_Implications_23.pdf#page=4" target="_blank" rel="noopener">CERN Indico (PDF, page 4) ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/05-time-passing-animation.jpg" alt="Time Passing Animation" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">5</span>Time Passing Animation</h4><p>This calendar animation connects the passage of time with plants and natural growth. It inspired me to explore how everyday visual elements can represent time.</p><a class="rsrc" href="https://dribbble.com/shots/7107741-Time-passing-gif-animation" target="_blank" rel="noopener">Dribbble ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/06-melting-clock.jpg" alt="Melting Clock" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">6</span>Melting Clock</h4><p>The distorted clock represents time in an abstract and emotional way. It encouraged me to explore time beyond traditional numbers and measurements.</p><a class="rsrc" href="https://www.tickettailor.com/events/thirddoorbrooklyn/2142164" target="_blank" rel="noopener">Third Door Brooklyn · Ticket Tailor ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/07-overlapping-clocks.jpg" alt="Overlapping Clocks" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">7</span>Overlapping Clocks</h4><p>The overlapping clock faces create a layered representation of time. This example inspired me to explore repetition, transparency, and visual depth.</p><a class="rsrc" href="https://youtu.be/aQB1or_HS90?si=LnoQNjYxsNQrrbK" target="_blank" rel="noopener">YouTube ↗</a></figcaption></figure>
+    </div>
+  <h4 class="theme"><span>Theme 3</span>Clock &amp; Interface Design</h4>
+  <div class="rgrid">
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/08-sunset-sunrise-widget.jpg" alt="Sunset and Sunrise Widget" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">8</span>Sunset and Sunrise Widget</h4><p>This circular interface presents sunrise and sunset through a simple visual system. It inspired me to connect clock interfaces with natural daily cycles.</p><a class="rsrc" href="https://dribbble.com/shots/2867210-Sunset-sunrise-widget-animation" target="_blank" rel="noopener">Dribbble ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/09-minimalist-font-clock.jpg" alt="Minimalist Font Clock" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">9</span>Minimalist Font Clock</h4><p>This clock uses simple typography and soft visual details. It inspired me to consider readability and minimalism in my interface design.</p><a class="rsrc" href="https://www.behance.net/gallery/77599675/Minimalist-Font-Clock" target="_blank" rel="noopener">Behance ↗</a></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/10-creative-digital-clock.jpg" alt="Creative Digital Clock Interface" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">10</span>Creative Digital Clock Interface</h4><p>This digital clock uses playful typography and colorful visual details to create a unique experience of time.</p><a class="rsrc" href="https://www.matturpani.com/blog/clock-interfaces" target="_blank" rel="noopener">Matt Urpani, “Clock interfaces” ↗</a><span class="tag inf" style="margin-top:6px;align-self:flex-start">Image matched by date · inferred</span></figcaption></figure>
+      <figure class="rcard"><button class="rimg" data-zoom><img src="assets/research/11-sundial-app.jpg" alt="Sundial App" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">11</span>Sundial App</h4><p>This app displays solar and lunar cycles within a 24-hour circular interface. It inspired my exploration of circular layouts and natural time cycles.</p><a class="rsrc" href="https://sundialapp.com/" target="_blank" rel="noopener">Sundial+ by Mike Muegel ↗</a></figcaption></figure>
+    </div>
+  <h3 class="sub" id="cultural-examples">Five Examples of Cultural Time</h3>
+  <div class="rgrid five">
+      <figure class="rcard" id="example-1"><button class="rimg" data-zoom><img src="assets/research/c1-chinese-zodiac-hours.jpg" alt="Traditional Chinese Zodiac Hours" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">1</span>Traditional Chinese Zodiac Hours</h4><p>Traditional Chinese time divides the day into twelve two-hour periods, each associated with a zodiac animal. This example directly inspired the Chinese Zodiac Hours feature in Twelve Skies.</p><a class="rsrc" href="https://www.iak-switzerland.org/post/time-and-life-in-the-chinese-zodiac" target="_blank" rel="noopener">IAK Switzerland · article by Jian Geyang ↗</a></figcaption></figure>
+      <figure class="rcard" id="example-2"><button class="rimg" data-zoom><img src="assets/research/c2-japanese-seasonal-calendar.jpg" alt="Japanese Seasonal Calendar" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">2</span>Japanese Seasonal Calendar</h4><p>The Japanese seasonal calendar connects time with subtle changes in nature throughout the year. It inspired me to explore the relationship between time, seasons, and the natural environment.</p><a class="rsrc" href="https://www.behance.net/gallery/105419889/Illustrating-the-Japanese-seasonal-calendar" target="_blank" rel="noopener">Behance ↗</a></figcaption></figure>
+      <figure class="rcard" id="example-3"><button class="rimg" data-zoom><img src="assets/research/c3-ancient-sundial.jpg" alt="Ancient Sundial" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">3</span>Ancient Sundial</h4><p>Ancient sundials use sunlight and shadows to measure time. This example demonstrates how people historically understood time through natural light.</p><a class="rsrc" href="https://blog.nationalmuseum.ch/en/2024/03/only-count-the-sunny-hours/" target="_blank" rel="noopener">Swiss National Museum blog · Thomas Weibel · photo: University of Basel / Kings’ Valley Project / Matjaz Kacicnik ↗</a></figcaption></figure>
+      <figure class="rcard" id="example-4"><button class="rimg" data-zoom><img src="assets/research/c4-islamic-prayer-times.jpg" alt="Islamic Prayer Times" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">4</span>Islamic Prayer Times</h4><p>Islamic prayer times are connected to the position of the sun throughout the day. This example demonstrates how time can be connected to cultural traditions and daily routines.</p><a class="rsrc" href="https://commons.wikimedia.org/wiki/File:Salat_times.svg" target="_blank" rel="noopener">Wikimedia Commons ↗</a></figcaption></figure>
+      <figure class="rcard" id="example-5"><button class="rimg" data-zoom><img src="assets/research/c5-maya-calendar.jpg" alt="Maya Calendar System" loading="lazy"></button>
+      <figcaption><h4><span class="rnum">5</span>Maya Calendar System</h4><p>This circular calendar illustrates how cultural systems can organize time through symbols and recurring cycles. It inspired my exploration of the relationship between time, cultural identity, and visual storytelling.</p><a class="rsrc" href="https://multiverse.ssl.berkeley.edu/Calendar-in-the-Sky/Images/Illustrations/Illustrations/emodule/2223/eitem/949" target="_blank" rel="noopener">UC Berkeley, Calendar in the Sky · painting by Patricia Morales ↗</a></figcaption></figure>
+    </div>
+  <div class="btns" style="justify-content:center;margin-top:32px"><a class="btn primary" data-link="ARENA_URL" href="#">See every image on my Are.na board ↗</a></div>
+</div></section>
+
+<!-- 04 · IDEAS -->
+<section class="band" id="ideas"><div class="wrap">
+  <div class="head"><div><div class="kicker">Ideas</div><h2>Five concept sketches</h2></div>
+    <p class="muted">For this project, I explored five different ways to represent time through colors, nature, and culture. My ideas include a Color Changing Clock, Sun and Moon Clock, Seasonal Calendar, Cultural World Clock, and Interactive Time Timeline. Each idea shows time in a different way using colors, movement, or visual elements. I chose the Color Changing Clock as my main idea because I want to make time more colorful, interactive, and relaxing.</p></div>
+  <div class="skgrid">
+    <article class="sk chosen"><button class="skimg" data-zoom><img src="assets/sketches/01-color-changing-clock.jpg" alt="Hand-drawn sketch: Large analog clock at 7:30 AM over a landscape, with four sun and moon icons" loading="lazy"></button><div class="skbody"><span class="badge">Selected Concept</span><h3><span class="rnum">Concept 01</span>Color Changing Clock</h3><p>I want to design a clock that changes colors throughout the day to represent the passage of time. The interface uses soft pink and orange in the morning, warm yellow in the afternoon, purple in the evening, and dark blue at night. Users can view the current time or explore different times of the day through a large analog clock and sun and moon icons. The purpose is to help users experience time through colors and natural light.</p></div></article>
+    <article class="sk"><button class="skimg" data-zoom><img src="assets/sketches/02-sun-and-moon-clock.jpg" alt="Hand-drawn sketch: Sun, moon and stars on a circular path" loading="lazy"></button><div class="skbody"><h3><span class="rnum">Concept 02</span>Sun and Moon Clock</h3><p>I want to design a clock that uses the movement of the sun and moon to represent time. The background changes from a bright daytime sky to a dark nighttime sky, with stars and clouds appearing at different times. Users can drag the sun or moon along a curved path and view the selected time on a digital clock. The purpose is to show the relationship between time, sunlight, and nature.</p></div></article>
+    <article class="sk"><button class="skimg" data-zoom><img src="assets/sketches/03-seasonal-calendar.jpg" alt="Hand-drawn sketch: Four season cards above a monthly calendar" loading="lazy"></button><div class="skbody"><h3><span class="rnum">Concept 03</span>Seasonal Calendar</h3><p>I want to design a calendar that changes its appearance based on the four seasons. Each season uses different colors and illustrations, including flowers, green leaves, orange leaves, and snow. Users can select a season to explore its calendar, months, dates, and seasonal changes. The purpose is to help users understand time through nature and seasonal changes.</p></div></article>
+    <article class="sk"><button class="skimg" data-zoom><img src="assets/sketches/04-cultural-world-clock.jpg" alt="Hand-drawn sketch: World clock with Beijing, Mexico and New York" loading="lazy"></button><div class="skbody"><h3><span class="rnum">Concept 04</span>Cultural World Clock</h3><p>I want to design a world clock that shows how time is experienced in different places and cultures. The interface displays different cities, local times, and illustrations of recognizable places. Users can select a city to explore its time zone, cultural celebrations, and traditional calendars. The purpose is to connect time with different cultures, places, and traditions.</p></div></article>
+    <article class="sk"><button class="skimg" data-zoom><img src="assets/sketches/05-interactive-time-timeline.jpg" alt="Hand-drawn sketch: Landscape over a 24-hour timeline with a slider and sun and moon icons" loading="lazy"></button><div class="skbody"><h3><span class="rnum">Concept 05</span>Interactive Time Timeline</h3><p>I want to design an interactive timeline that allows users to explore different times of the day. The horizontal timeline represents 24 hours and uses different colors for morning, afternoon, evening, and night. Users can drag a slider to explore different times while the background illustration and sun and moon icons change. The purpose is to make the passage of time easier to understand through colors and interaction.</p></div></article>
+  </div>
+
+  <div class="selected" id="selected-concept">
+    <div class="selfig">
+      <figure><button class="skimg big" data-zoom><img src="assets/sketches/01-color-changing-clock.jpg" alt="Original Color Changing Clock sketch" loading="lazy"></button><figcaption>The original sketch</figcaption></figure>
+      <span class="arrow" aria-hidden="true">→</span>
+      <figure><button class="phone" data-zoom><img src="assets/screens/clock-noon.jpg" alt="The Twelve Skies clock today" loading="lazy"></button><figcaption>Twelve Skies today</figcaption></figure>
+    </div>
+    <div>
+      <div class="kicker">Selected concept</div>
+      <h3 class="seltitle">Color Changing Clock</h3>
+      <p>I chose the Color Changing Clock because I wanted to make time more colorful, interactive, and meaningful. This idea connects to my research on colors, natural light, and the passage of time. Based on my interviews and feedback, I developed the concept further by adding Time Constellation, Family Traditions, and Zodiac Hours. These features helped me develop my final app, Twelve Skies.</p>
+      <p class="muted" style="font-size:15px"><a href="#process" style="color:var(--gold)">See how it changed in Process ↓</a></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- 05 · PROCESS -->
+<section class="band" id="process"><div class="wrap">
+  <div class="head"><div><div class="kicker">Process</div><h2>From a color clock to Twelve Skies</h2></div>
+    <p class="muted">How my first prototype became the final app, in order: the first draft, the feedback it received, the design rounds that answered it, and the prompts that finished it. <span class="tag pr">Original prompt</span> marks my exact words; <span class="tag sum">Summary</span> marks a round described from condensed notes; <span class="tag inf">Inferred</span> marks a link not stated in my original notes.</p></div>
+
+  <ol class="steps">
+    <li id="process-v1"><div class="step-dot" style="--c:var(--gold)"></div><div>
+      <span class="tag v1">First draft</span>
+      <h3>Version 01 — Color Changing Clock</h3>
+      <p>My first prototype focused on representing the passage of time through changing colors and natural light. The interface included an analog clock, a digital time display, and an interactive 24-hour timeline. Users could explore different times of the day and see the background change between morning, afternoon, evening, and night. Although the prototype communicated time visually, I wanted to develop more meaningful interactions beyond changing colors.</p>
+      <div class="v1grid"><figure class="v1shot"><button class="v1img" data-zoom><img src="assets/process/v1-morning.png" alt="First draft, Morning — 6:25 AM" loading="lazy"></button><figcaption><strong>Morning — 6:25 AM</strong><span>Soft pink and orange colors represent the beginning of the day.</span></figcaption></figure><figure class="v1shot"><button class="v1img" data-zoom><img src="assets/process/v1-afternoon.png" alt="First draft, Afternoon — 12:28 PM" loading="lazy"></button><figcaption><strong>Afternoon — 12:28 PM</strong><span>Warm yellow and orange colors represent bright daylight.</span></figcaption></figure><figure class="v1shot"><button class="v1img" data-zoom><img src="assets/process/v1-evening.png" alt="First draft, Evening — 6:34 PM" loading="lazy"></button><figcaption><strong>Evening — 6:34 PM</strong><span>Pink and purple colors represent the transition from day to night.</span></figcaption></figure><figure class="v1shot"><button class="v1img" data-zoom><img src="assets/process/v1-night.png" alt="First draft, Night — 12:00 AM" loading="lazy"></button><figcaption><strong>Night — 12:00 AM</strong><span>Deep blue and purple colors create a calm nighttime atmosphere.</span></figcaption></figure></div>
+    </div></li>
+
+    <li><div class="step-dot" style="--c:var(--pink)"></div><div>
+      <h3>Feedback &amp; revisions</h3>
+      <p class="muted">Four areas of feedback, my response to each, and where the change shows up in the final app.</p>
+      <div class="fblist">
+      <article class="fbc" style="--c:var(--gold)">
+        <div><div class="fbk">Feedback 1 · <a href="#design-rounds">related: Rounds 2 and 7</a> <span class="tag inf">Inferred link</span></div><h4>More Meaningful Interactions</h4><span class="tag rev">My revision</span><p>Based on the feedback, I added two new features called Time Constellation and Zodiac Hours. Users can save personal memories as glowing stars, click on stars to view details, and explore how different moments are connected. They can also interact with the traditional Chinese Twelve Zodiac Hours to learn about the zodiac animals, traditional time periods, and their connections to modern time. These features allow users to explore time through personal memories and cultural knowledge beyond the timeline slider.</p></div>
+        <div class="fbshots"><span class="tag final">In the final app</span><div class="fbrow"><figure><button class="phone" data-zoom><img src="assets/screens/constellation-all.jpg" alt="My Constellation with 20 memory stars" loading="lazy"></button><figcaption>Time Constellation</figcaption></figure><figure><button class="phone" data-zoom><img src="assets/screens/zodiac-hours.jpg" alt="Zodiac Hours wheel" loading="lazy"></button><figcaption>Zodiac Hours</figcaption></figure></div></div>
+      </article>
+      <article class="fbc" style="--c:var(--pink)">
+        <div><div class="fbk">Feedback 2 · <a href="#design-rounds">related: Round 4</a> <span class="tag inf">Inferred link</span></div><h4>Improve User Experience</h4><span class="tag rev">My revision</span><p>I improved the user experience by allowing users to save and revisit meaningful moments instead of only watching the clock change colors. Users can organize memories into different categories, explore their personal constellation, and return to the clock to see the sky associated with a saved moment. This makes the app more interactive and meaningful.</p></div>
+        <div class="fbshots"><span class="tag final">In the final app</span><div class="fbrow"><figure><button class="phone" data-zoom><img src="assets/screens/constellation-family.jpg" alt="My Constellation filtered to Family" loading="lazy"></button><figcaption>Memories by category</figcaption></figure><figure><button class="phone" data-zoom><img src="assets/screens/tradition-newyear.jpg" alt="A saved memory with See this sky on the clock" loading="lazy"></button><figcaption>See this sky on the clock</figcaption></figure></div></div>
+      </article>
+      <article class="fbc" style="--c:var(--lav)">
+        <div><div class="fbk">Feedback 3 · <a href="#design-rounds">related: Round 3</a> <span class="tag inf">Inferred link</span></div><h4>Family Traditions and Holidays</h4><p class="fbq">How can users engage more with family traditions? What would a family tradition app look and feel like? Why would people use it?</p><span class="tag rev">My revision</span><p>I added a Family Traditions feature inspired by my user interviews. Users can explore cultural holidays such as Chinese New Year and the Mid-Autumn Festival, view family memories from different years, and create their own traditions. Each memory becomes a glowing star in Time Constellation. I wanted the experience to feel warm, personal, and nostalgic, helping users preserve family memories and stay connected to their cultural traditions.</p></div>
+        <div class="fbshots"><span class="tag final">In the final app</span><div class="fbrow"><figure><button class="phone" data-zoom><img src="assets/screens/traditions-list.jpg" alt="Family Traditions list" loading="lazy"></button><figcaption>Family Traditions</figcaption></figure><figure><button class="phone" data-zoom><img src="assets/screens/tradition-midautumn.jpg" alt="Mid-Autumn Festival through the years" loading="lazy"></button><figcaption>Memories through the years</figcaption></figure></div></div>
+      </article>
+      <article class="fbc" style="--c:var(--blue)">
+        <div><div class="fbk">Feedback 4</div><h4>Develop the Concept Further</h4><span class="tag rev">My revision</span><p>I developed my original Color Changing Clock concept further by connecting time with personal memories, family traditions, and cultural experiences. My initial idea focused on showing how the sky changes throughout the day. I added Time Constellation and Family Traditions to help users explore meaningful memories and celebrations. I also introduced Zodiac Hours, inspired by my research on the traditional Chinese Twelve Hours, to connect modern time with cultural history. These features help bring my original sketches and cultural time research into one interactive app.</p></div>
+        <div class="fbshots"><span class="tag final">In the final app</span><div class="fbrow"><figure><button class="skimg big" data-zoom><img src="assets/sketches/01-color-changing-clock.jpg" alt="Original Color Changing Clock sketch" loading="lazy"></button><figcaption>Original sketch</figcaption></figure><figure><button class="phone" data-zoom><img src="assets/screens/clock-noon.jpg" alt="The final Twelve Skies clock" loading="lazy"></button><figcaption>Twelve Skies</figcaption></figure></div></div>
+      </article>
+      </div>
+    </div></li>
+
+    <li id="design-rounds"><div class="step-dot" style="--c:var(--lav)"></div><div>
+      <span class="tag sum">Summary · not exact wording</span>
+      <h3>Design rounds</h3>
+      <p class="muted">The app grew from a single color-changing clock into a multi-screen app over these rounds. The early conversation was condensed into a summary when the chat grew long, so the exact wording of these prompts is not available. The only exact wording here is <code class="exact">go back!</code></p>
+      <ol class="rounds"><li class="round"><div class="rn">Round 1</div><div><h4>Color Changing Clock</h4><p><span class="tag sum">Summary</span> A clock whose colors change with the time of day, with a slider to explore other times. I wanted it calm and relaxing, soft, colorful, minimalist and dreamy, with Morning, Afternoon, Evening and Night kept. <a href="#process-v1">This is Version 01 above ↑</a></p><p class="chg"><strong>What changed:</strong> The sky-color clock: a dial over a sky gradient that follows the real time, a time slider and four period tabs. Several rounds refined it.</p></div></li><li class="round"><div class="rn">Round 2</div><div><h4>Time Constellation</h4><p><span class="tag sum">Summary</span> My professor liked the UI but wanted more meaningful interactions than the slider, so I asked to extend it into a multi-screen app with a memories feature.</p><p class="chg"><strong>What changed:</strong> A My Constellation screen where each memory is a star, plus Add a Moment, Memory Details with edit and delete, and the updated constellation. A second version followed.</p></div></li><li class="round"><div class="rn">Round 3</div><div><h4>Family Traditions</h4><p><span class="tag sum">Summary</span> A way to keep family traditions and their yearly celebrations.</p><p class="chg"><strong>What changed:</strong> A traditions list, a timeline for each tradition, an Add Tradition form, and pink family stars in the constellation.</p></div></li><li class="round"><div class="rn">Round 4</div><div><h4>Usability fixes</h4><p><span class="tag sum">Summary</span> A list of fixes: text overflow, duplicate Family Birthdays, correct lunar holiday dates, &quot;See this sky&quot;, filters, forms and mobile layout, keeping every feature.</p><p class="chg"><strong>What changed:</strong> Text wrapping, labeled birthday events, checked lunar dates, a &quot;See this sky on the clock&quot; button that uses the memory&#x27;s date, category filters, and form validation with a double-save guard.</p></div></li><li class="round"><div class="rn">Round 5</div><div><h4>Bigger constellation</h4><p><span class="tag sum">Summary</span> A larger, fuller constellation.</p><p class="chg"><strong>What changed:</strong> A bigger star layout that uses more of the screen.</p></div></li><li class="round"><div class="rn">Round 6</div><div><h4>Motion</h4><p><span class="tag sum">Summary</span> A fix to the motion setting.</p><p class="chg"><strong>What changed:</strong> Three motion modes: Still pauses decorative animation, Calm slows it, and the choice is saved.</p></div></li><li class="round"><div class="rn">Round 7</div><div><h4>Zodiac Hours</h4><p><span class="tag sum">Summary</span> A Chinese twelve zodiac hours page, from reference images I shared.</p><p class="chg"><strong>What changed:</strong> The Zodiac Hours (十二时辰) page: a twelve-hour wheel with the current double-hour glowing and &quot;See on the clock&quot;.</p></div></li><li class="round"><div class="rn">Round 8</div><div><h4>Navigation labels</h4><p><span class="tag sum">Summary</span> Text labels for the two round buttons at the clock&#x27;s corners.</p><p class="chg"><strong>What changed:</strong> &quot;Zodiac Hours&quot; and &quot;Constellation&quot; labels under the buttons.</p></div></li><li class="round"><div class="rn">Round 9</div><div><h4>Critique iteration</h4><p><span class="tag sum">Summary</span> Changes based on my DES 112 critique feedback from classmates.</p><p class="chg"><strong>What changed:</strong> This iteration was applied, then fully undone at my request.</p></div></li><li class="round"><div class="rn">Round 10</div><div><h4>Undo the critique iteration</h4><p><span class="tag pr">Original prompt</span> <code class="exact">go back!</code></p><p class="chg"><strong>What changed:</strong> The app returned exactly to the round 8 version.</p></div></li></ol>
+    </div></li>
+
+    <li id="prompts"><div class="step-dot" style="--c:#FF9A5C"></div><div>
+      <span class="tag pr">Original prompts</span>
+      <h3>Finishing the app: seven prompts</h3>
+      <p class="muted">Copied word for word from my messages, in order: a final review for GitHub Pages, then the icon, name and wordmark, then the static iPhone-size website.</p>
+      <div class="plist">
+        <article class="pcard" id="prompt-1">
+          <div class="pnum">Prompt 1</div><h4>Final review and GitHub Pages readiness</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">I am preparing my DES 112 final project. Please continue working on my existing Cultural Time App. Keep my current UI/UX design, visual style, colors, typography, and layout. Do not redesign the entire app. Please review all existing features and make sure they are fully functional, including:
+* Color Changing Clock
+* Interactive Time Slider
+* Time Constellation
+* Adding and viewing personal memories
+* Memory Categories
+* Family Traditions
+* Chinese Zodiac Hours
+* Motion Settings
+Make sure all buttons and interactions work properly. Personal memories should be saved locally so they are not lost when the page is refreshed. Please fix any bugs, improve usability, and make sure the app can be deployed as a working web app on GitHub Pages without requiring API keys. Tell me what you changed and which features are now fully functional.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>a finished, bug-free app that keeps my design, saves memories on the device, and runs as a real web app without API keys.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>Every feature was tested in a real browser, and memories, traditions and settings now stay after a refresh.</li><li>Fixed an overlap where the &quot;Selected&quot; time bubble covered the memory card and the &quot;Back to now&quot; button.</li><li>The clock hands now glide at the same speed on every screen.</li><li>The corner button labels are no longer clipped, the memory count badge stays in place on all screen sizes, and singular counts read &quot;1 memory&quot;.</li><li>The Escape key closes Settings.</li><li>The app was packaged as a static web app for GitHub Pages, with no server or API keys.</li></ul></div></div>
+        </article>
+<article class="pcard" id="prompt-2">
+          <div class="pnum">Prompt 2</div><h4>App icon concepts</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">Before publishing my web app to GitHub, I would like to create a custom app icon that matches my existing UI/UX design.
+Please create three different app icon design concepts based on my app&#x27;s themes of time, culture, color-changing clocks, constellations, and personal memories.
+Keep the icons consistent with my existing app&#x27;s color palette and visual style. Make them simple, recognizable, modern, and suitable for an iPhone Home Screen.
+Please show me all three design concepts first so I can choose my favorite before you update the project files.
+Do not change my existing app design or functionality.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>a custom icon that fits my app&#x27;s palette and themes, with options to compare before committing.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>three icon concepts in the app&#x27;s palette, each shown large and at real Home Screen size:</li><li><strong>A · Sky Dial:</strong> a clock face inside a ring of a full day of sky colors.</li><li><strong>B · Memory Constellation:</strong> stars in the four memory category colors on a night sky, with lines between them that form the clock hands.</li><li><strong>C · Zodiac Hour:</strong> twelve double-hours around 时 (&quot;time&quot;) on a sunset sky.</li><li>The app itself did not change.</li></ul><p class="plink"><a href="#identity">See the three icon concepts ↓</a></p></div></div>
+        </article>
+<article class="pcard" id="prompt-3">
+          <div class="pnum">Prompt 3</div><h4>Final icon: Memory Constellation</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">I choose the second app icon concept, B — Memory Constellation, as my final icon.
+
+Please refine it slightly so it stays clear and recognizable at small iPhone Home Screen size. Make the main stars and clock-hand lines a little more visible, but keep the same overall concept, color palette, and style.
+
+Please export:
+
+- app-icon.png — 1024 × 1024 px PNG
+- apple-touch-icon.png — 180 × 180 px PNG
+
+Requirements:
+- no transparency
+- no rounded corners added manually
+- solid background
+- keep the icon centered and simple
+
+Also please:
+- keep all three icon explorations saved for my documentation website
+- update my project files so the final icon is used
+- link apple-touch-icon.png correctly in index.html
+- give me an updated downloadable ZIP file
+
+Do not publish to GitHub yet.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>a final icon that stays readable at small sizes, exported in the sizes iPhone needs, with all explorations kept for documentation.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>Concept B was refined: about twice as thick clock-hand lines with a soft glow, main stars about 25% bigger, the constellation moved slightly toward the center, and fewer background stars so they don&#x27;t look like speckles at small sizes.</li><li>Exported as opaque 1024 × 1024 and 180 × 180 PNGs.</li><li>The 180 px icon is linked for the iPhone Home Screen, and all three concepts are saved in <code>icon-explorations/</code>.</li></ul><p class="plink"><a href="#identity">See the final icon ↓</a></p></div></div>
+        </article>
+<article class="pcard" id="prompt-4">
+          <div class="pnum">Prompt 4</div><h4>App name ideas</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">Now I would like to create a unique name for my app.
+Based on my existing app design, cultural time research, color-changing clock, personal memories, Time Constellation feature, and selected app icon, please suggest 10 short, meaningful, and memorable app names.
+The name should reflect the overall concept of my app, not just one individual feature. Explain the meaning behind each name and check whether it is already used by a well-known app.
+Do not change my project files yet. Let me choose the final name first.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>a short, original name that covers the whole concept, not one feature, and that no well-known app already uses.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>Ten names were suggested, each with its meaning and a check for existing apps: Twelve Skies, Skywoven, Memory Sky, Starlit Hours, Hourglow, Kinsky, Starkeep, Hourmark, Shichen and Huetime.</li><li>Two names were dropped because existing products already used them.</li><li>No project files changed.</li></ul></div></div>
+        </article>
+<article class="pcard" id="prompt-5">
+          <div class="pnum">Prompt 5</div><h4>Name chosen, wordmark concepts</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">I choose Twelve Skies as my final app name.
+Please update the app&#x27;s title, Home Screen name, manifest, and README to Twelve Skies.
+Next, please create three different wordmark design concepts for Twelve Skies.
+The wordmark should:
+
+* Match my selected B — Memory Constellation app icon.
+* Match my existing UI/UX design and color palette.
+* Reflect time, cultural traditions, changing skies, and personal memories.
+* Include deliberate typography, letter spacing, font weight, or customized letter details.
+* Look like a professionally designed brand identity rather than just a name typed in a standard font.
+
+Please show me all three wordmark concepts with a short explanation for each. Let me choose my favorite before adding the final wordmark to the app.
+The final wordmark must be exported as an SVG file.
+Keep my existing app design and functionality unchanged. Do not publish to GitHub yet.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>officially name the app Twelve Skies, and explore a custom wordmark that matches the icon and feels like a real brand identity.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>The browser title, Home Screen name, manifest and README now say &quot;Twelve Skies&quot;.</li><li>Three wordmark concepts:<ul><li><strong>1 · Constellation:</strong> light, widely spaced lowercase letters, with stars above the t, l and k and the dot of the i joined by a constellation line in the memory colors.</li><li><strong>2 · Twelve Hours:</strong> widely spaced capitals around a twelve-hour wheel, with a sky-color band and 十二时辰 beneath.</li><li><strong>3 · Sky Serif:</strong> a warm serif filled with an evening-sky gradient, with a gold-star dot on the i and memory stars on a horizon line.</li></ul></li></ul><p class="plink"><a href="#identity">See the three wordmark concepts ↓</a></p></div></div>
+        </article>
+<article class="pcard" id="prompt-6">
+          <div class="pnum">Prompt 6</div><h4>Final wordmark: Constellation</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">I choose Concept 1 — Constellation as my final wordmark for Twelve Skies.
+Please keep the original design, typography, constellation lines, and memory star colors.
+Please:
+
+* Export the final wordmark as an SVG file.
+* Provide both light and dark versions of the wordmark.
+* Keep all three original wordmark explorations for my documentation website.
+* Update my app with the final Twelve Skies branding.
+* Keep my selected Memory Constellation app icon in both 1024 × 1024 px and 180 × 180 px PNG formats.
+* Update the README, manifest, browser title, and Home Screen name.
+* Preserve all existing UI/UX design and functionality.
+* Make sure all file paths are relative and the app is ready for GitHub Pages.
+* Provide a complete updated downloadable ZIP file, including the hidden .nojekyll file.
+
+Do not publish to GitHub yet.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>lock in the final brand and apply it across the app package, without touching the app&#x27;s design or features.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>The Constellation wordmark was exported as vector SVGs: a dark version for dark backgrounds and a light version, with deeper star colors, for light backgrounds.</li><li>The wordmark appeared above the app window on desktop.</li><li>The README gained a brand section with the palette.</li><li>All three wordmark concepts were saved in <code>wordmark-explorations/</code>, and the package was checked under a GitHub Pages-style address.</li></ul><p class="plink"><a href="#identity">See the final wordmark ↓</a></p></div></div>
+        </article>
+<article class="pcard" id="prompt-7">
+          <div class="pnum">Prompt 7</div><h4>Static website at iPhone size</h4>
+          <span class="tag pr">Original prompt · exact wording</span>
+          <blockquote class="prompt">Get my Twelve Skies iPhone app design ready to publish as a static website.
+Keep the layout fixed at iPhone size, 390px wide by 844px tall. On a phone, fill the screen. On a desktop browser, center the app at that exact size on a plain white page that I can customize/design later.
+Do not turn it into a desktop layout.
+Add the tags so it can be added to the Home Screen and open full screen.
+I already have my final Memory Constellation app icon. Use the existing 180 × 180 px apple-touch-icon.png and link it correctly in the page head.
+Keep all file paths relative, with index.html at the top level, so it exports as one clean folder.
+Preserve my existing UI/UX design, functionality, Twelve Skies branding, final wordmark, and all brand design explorations.
+Please verify these requirements, fix anything necessary, and provide a complete final downloadable ZIP file.
+Do not publish to GitHub yet.</blockquote>
+          <div class="pmeta"><div><h5>What I wanted to achieve</h5><p>publish the app as a phone-first static website that stays at true iPhone size on desktop and installs to the Home Screen like a real app.</p></div>
+          <div><h5>What changed in the design</h5><ul><li>On desktop, the app shows at exactly 390 × 844 px, centered on a plain white page that can be restyled later. The dark backdrop and rounded frame were removed, and the light wordmark sits above the app when the window is tall enough.</li><li>On phones, the app fills the screen.</li><li>Home Screen tags were added so the app opens full screen with its own name and the 180 px icon.</li><li>Every requirement was checked at several screen sizes, including a simulated Home Screen launch, and delivered as one clean folder with all paths relative.</li></ul><p class="plink"><a href="#app">See the live app and QR code ↓</a></p></div></div>
+        </article>
+      </div>
+    </div></li>
+
+    <li><div class="step-dot" style="--c:var(--blue)"></div><div>
+      <span class="tag final">Final app</span>
+      <h3>Twelve Skies</h3>
+      <p><span class="tag inf">Inferred summary</span> The first draft's color-changing clock and 24-hour timeline remain at the heart of the app, now joined by Time Constellation, Family Traditions and Zodiac Hours. <a href="#app">See the final app ↓</a></p>
+    </div></li>
+  </ol>
+
+
+  <h3 class="sub" id="user-flow">User Flow Diagram</h3>
+  <figure class="flow">
+    <button class="flowbtn" id="flowopen" aria-label="Open the user flow diagram full screen">
+      <img src="assets/process/user-flow-diagram-preview.jpg" width="1600" height="1743" alt="Twelve Skies user flow diagram: from the main clock to times of day, settings, Zodiac Hours, Time Constellation, Family Traditions and memory creation" loading="lazy">
+      <span class="flowhint">Click to enlarge ⤢</span>
+    </button>
+    <figcaption>This user flow diagram illustrates how users navigate through Twelve Skies, starting from the main clock and exploring different times of day, appearance and motion settings, Zodiac Hours, Time Constellation, Family Traditions, and memory creation.</figcaption>
+  </figure>
+</div></section>
+
+<!-- 06 · THE APP -->
+<section class="band" id="app"><div class="wrap">
+  <div class="head">
+    <div><div class="kicker">The app</div><h2>Twelve Skies on your phone</h2></div>
+    <p class="muted">A mobile, iPhone-sized web app. Every screen below is taken from the working app.</p>
+  </div>
+
+  <div class="demo">
+    <figure>
+      <div class="video">
+        <video id="rec" controls playsinline preload="metadata" poster="assets/app-recording-poster.jpg">
+          <source src="assets/app-recording.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>Screen recording of one complete flow (0:59)</figcaption>
+    </figure>
+    <div>
+      <h3 style="font-size:28px;font-weight:400;margin-bottom:12px">Try it yourself</h3>
+      <p class="muted">The recording drags the clock through a full day of sky, opens Zodiac Hours, filters My Constellation by category, and opens Family Traditions.</p>
+      <div class="btns"><a class="btn primary" data-link="LIVE_DEMO_URL" href="#">View Live Demo</a></div>
+      <figure class="qrbox">
+        <div id="qr" class="empty" role="img" aria-label="QR code that opens the live Twelve Skies app">QR code appears when the app link is set</div>
+        <figcaption>Scan to experience Twelve Skies on your phone.</figcaption>
+        <p class="muted" id="qrurl" style="margin:0;font-size:14px;overflow-wrap:anywhere">App link not set yet</p>
+      </figure>
+    </div>
+  </div>
+
+  <article class="feature" style="margin-top:clamp(40px,6vw,72px)">
+    <div>
+      <h3><span class="dot" style="color:var(--gold);background:var(--gold)"></span>Color Changing Clock</h3>
+      <p>The clock face and the sky behind it change color with the time of day, across four periods: Morning, Afternoon, Evening and Night.</p>
+      <ul>
+        <li>Drag the clock hands to explore any hour. The status switches from Live to Exploring.</li>
+        <li><em>Back to now</em> returns to the present.</li>
+        <li>Settings offer two palettes, Soft Pastel and Natural Sky, plus motion levels, 12- or 24-hour time, real sunrise and sunset, and a second hand.</li>
+      </ul>
+      <div class="roots"><span class="tag sum">Rooted in research · my design interpretation</span><ul><li>Yuhui described experiencing time through seasonal and weather changes.</li><li>Xiaoqi and Emily described how the passage of time feels different depending on their activities.</li><li>My visual research explored changing sky colors, sunsets, and natural light.</li></ul><p><strong>Design response:</strong> Represent time through changing colors and atmospheric backgrounds instead of relying only on numbers.</p></div>
+    </div>
+    <div class="shots">
+      <figure><button class="phone" data-zoom><img src="assets/screens/clock-noon.jpg" alt="Clock explored to 12:00 PM with a bright Afternoon sky" loading="lazy"></button><figcaption>12:00 PM · Afternoon</figcaption></figure>
+      <figure><button class="phone" data-zoom><img src="assets/screens/clock.jpg" alt="Live clock at 10:41 PM in the Night period" loading="lazy"></button><figcaption>10:41 PM · Night</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="feature">
+    <div>
+      <h3><span class="dot" style="color:var(--blue);background:var(--blue)"></span>Interactive 24-hour Timeline</h3>
+      <p>The <em>Your day</em> panel lays the whole day out as one band of sky color, from midnight to midnight.</p>
+      <ul>
+        <li>Sunrise, solar noon and sunset are marked on the band.</li>
+        <li>Saved memories sit along it as colored dots.</li>
+        <li>Drag the handle along the band, or tap one of the period tabs below it, to move the clock to that time.</li>
+      </ul>
+      <div class="roots"><span class="tag sum">Rooted in research · my design interpretation</span> <span class="tag inf">Inferred placement</span><ul><li>Xiaoqi and Emily described how time can feel faster or slower depending on their experiences.</li><li>My original Interactive Time Timeline and Sun and Moon Clock sketches explored different ways of interacting with time.</li></ul><p><strong>Design response:</strong> Allow users to explore different times of the day through visual changes and interaction.</p></div>
+    </div>
+    <div class="shots"><button class="wide" data-zoom><img src="assets/screens/timeline-detail.jpg" alt="Your day timeline with sunrise 6:40a, noon 11:42a, sunset 4:44p and memory dots" loading="lazy"></button></div>
+  </article>
+
+  <article class="feature" style="grid-template-columns:minmax(0,1fr)">
+    <div>
+      <h3><span class="dot" style="color:var(--pink);background:var(--pink)"></span>Time Constellation</h3>
+      <p><em>My Constellation</em> turns every saved memory into a star. Each star sits at the hour of the day it happened, in its category's color: Family, Friends, School or Personal.</p>
+      <ul>
+        <li>Tap a category to light up only its stars. Tap it again to see all of them.</li>
+        <li>Tap a star to relive the memory.</li>
+        <li>A summary names your brightest time of day.</li>
+        <li>The Family view links straight to Family Traditions.</li>
+        <li><em>Add Memory</em> saves a new moment with a title, date, time, category and short description.</li>
+      </ul>
+      <div class="roots"><span class="tag sum">Rooted in research · my design interpretation</span><ul><li>Mafer notices time passing through birthdays and old family photographs.</li><li>Jennifer described remembering loved ones through the Day of the Dead and spending meaningful time with family and friends.</li></ul><p><strong>Design response:</strong> Allow users to connect personal memories with time and represent meaningful moments visually.</p></div>
+    </div>
+    <div>
+      <div class="rail">
+        <figure><button class="phone" data-zoom><img src="assets/screens/constellation-all.jpg" alt="My Constellation showing all 20 memories as stars" loading="lazy"></button><figcaption>All 20 memories</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/constellation-family.jpg" alt="My Constellation filtered to Family, with a link to Family Traditions" loading="lazy"></button><figcaption>Family</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/constellation-friends.jpg" alt="My Constellation filtered to Friends" loading="lazy"></button><figcaption>Friends</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/constellation-school.jpg" alt="My Constellation filtered to School" loading="lazy"></button><figcaption>School</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/constellation-personal.jpg" alt="My Constellation filtered to Personal" loading="lazy"></button><figcaption>Personal</figcaption></figure>
+      </div>
+      <div class="railnav"><button data-dir="-1" aria-label="Previous screen">‹</button><button data-dir="1" aria-label="Next screen">›</button></div>
+    </div>
+  </article>
+
+  <article class="feature" style="grid-template-columns:minmax(0,1fr)">
+    <div>
+      <h3><span class="dot" style="color:var(--lav);background:var(--lav)"></span>Family Traditions</h3>
+      <p>Each tradition keeps its celebrations through the years. Tap a year to see that day's memory, who you celebrated with, and the time of day it happened.</p>
+      <ul>
+        <li>The Family Traditions page lists every tradition and shows the next one coming up.</li>
+        <li>A tradition can follow fixed dates (Family Birthdays), a rule like the first Sunday of August (Summer Beach Day), or the Chinese lunar calendar (Mid-Autumn Festival, Chinese New Year).</li>
+        <li>Each one counts down to the next celebration.</li>
+        <li><em>See this sky on the clock</em> opens the clock at that moment.</li>
+      </ul>
+      <div class="roots"><span class="tag sum">Rooted in research · my design interpretation</span><ul><li>Jennifer: Day of the Dead.</li><li>Xiaoqi: Chinese New Year.</li><li>Yuhui: Mid-Autumn Festival.</li><li>Mafer: Christmas Eve family dinner.</li><li>Emily: New Year&#x27;s Eve countdown.</li></ul><p><strong>Design response:</strong> Connect time with cultural celebrations, family gatherings, and recurring traditions.</p></div>
+    </div>
+    <div>
+      <div class="rail">
+        <figure><button class="phone" data-zoom><img src="assets/screens/traditions-list.jpg" alt="Family Traditions list: 4 traditions, 11 celebrations, Chinese New Year coming up in 68 days" loading="lazy"></button><figcaption>All traditions</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/tradition-newyear.jpg" alt="Chinese New Year tradition, 2026: Making dumplings" loading="lazy"></button><figcaption>Chinese New Year</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/tradition-midautumn.jpg" alt="Mid-Autumn Festival tradition, 2026: Moon over video call" loading="lazy"></button><figcaption>Mid-Autumn Festival</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/tradition-birthdays.jpg" alt="Family Birthdays tradition, 2026: Grandma's garden party" loading="lazy"></button><figcaption>Family Birthdays</figcaption></figure>
+        <figure><button class="phone" data-zoom><img src="assets/screens/tradition-beach.jpg" alt="Summer Beach Day tradition, 2026: Kites and watermelon" loading="lazy"></button><figcaption>Summer Beach Day</figcaption></figure>
+      </div>
+      <div class="railnav"><button data-dir="-1" aria-label="Previous tradition">‹</button><button data-dir="1" aria-label="Next tradition">›</button></div>
+    </div>
+  </article>
+
+  <article class="feature">
+    <div>
+      <h3><span class="dot" style="color:#FF9A5C;background:#FF9A5C"></span>Chinese Twelve Zodiac Hours</h3>
+      <p><em>Zodiac Hours</em> divides the day into the twelve traditional double-hours, 十二时辰. Each one is named for a zodiac animal, and the wheel highlights the current one.</p>
+      <ul>
+        <li>Each hour shows its time span, its old name and what it means. For example, 亥时 is the Pig hour, 9:00 to 11:00 PM, once called 人定, “people settle to rest.”</li>
+        <li>Each hour is split into its first and second halves.</li>
+        <li><em>See … on the clock</em> jumps the clock to that hour.</li>
+        <li>The character button on the main clock always shows the current double-hour.</li>
+      </ul>
+      <div class="roots"><span class="tag sum">Rooted in research · my design interpretation</span><ul><li>My cultural time research on the traditional Chinese zodiac time system.</li><li>Xiaoqi&#x27;s interview about celebrating Chinese New Year according to the traditional Chinese calendar.</li></ul><p><strong>Design response:</strong> Introduce a traditional cultural interpretation of daily time alongside modern clock systems.</p></div>
+    </div>
+    <div class="shots"><button class="phone" data-zoom><img src="assets/screens/zodiac-hours.jpg" alt="Zodiac Hours wheel showing 亥时, the Pig hour, marked Now" loading="lazy"></button></div>
+  </article>
+
+  <!-- PRODUCT IDENTITY -->
+  <div id="identity" style="border-top:1px solid var(--line);padding-top:clamp(40px,6vw,72px)">
+    <div class="head"><div><div class="kicker">Product identity</div><h2>Icon and wordmark</h2></div>
+      <p class="muted">The final files exactly as delivered, followed by the explorations they came from.</p></div>
+
+    <div class="idgrid">
+      <div class="panel">
+        <h3>App icon</h3>
+        <div class="spec">Memory Constellation · 1024 × 1024 PNG, no transparency</div>
+        <div class="iconshow">
+          <img src="assets/brand/app-icon-1024.png" alt="Final Twelve Skies app icon" style="width:min(220px,100%)">
+          <img src="assets/brand/app-icon-1024.png" alt="" style="width:60px">
+          <img src="assets/brand/app-icon-1024.png" alt="" style="width:29px">
+        </div>
+        <a class="spec" href="assets/brand/app-icon-1024.png">Open the 1024 px PNG</a>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="panel"><h3>Wordmark</h3><div class="spec">Concept 1 · Constellation · SVG</div><img src="assets/brand/wordmark-constellation-dark.svg" alt="Twelve Skies Constellation wordmark on night blue" style="margin-top:12px;border-radius:12px"></div>
+        <div class="panel light"><img src="assets/brand/wordmark-constellation-light.svg" alt="Twelve Skies Constellation wordmark on lavender" style="border-radius:12px"></div>
+      </div>
+    </div>
+
+    <div class="why">
+      <div class="panel"><h3>Why I chose the final icon</h3><p style="margin:8px 0 0">I chose the Memory Constellation icon because it combines a clock with glowing stars. The stars represent personal memories, while the circular shape represents time. The design reflects the main concept of Twelve Skies.</p></div>
+      <div class="panel"><h3>Why I chose the final wordmark</h3><p style="margin:8px 0 0">I chose the Constellation wordmark because it visually connects stars, time, and personal memories. It matches the celestial visual style of my app and creates a consistent product identity.</p></div>
+    </div>
+
+    <h3 style="margin:clamp(40px,5vw,64px) 0 18px;font-size:28px;font-weight:400">Wordmark explorations</h3>
+    <div class="concepts">
+      <div class="concept chosen"><span class="badge">Selected</span><h3>1 · Constellation</h3>
+        <img src="assets/brand/wordmark-constellation-dark.svg" alt="Constellation wordmark, dark"><img src="assets/brand/wordmark-constellation-light.svg" alt="Constellation wordmark, light">
+        <p>Airy lowercase in a light geometric sans, spaced wide like the night sky. The tops of t, l and k and the dot of the i become stars in the four memory colors, joined like the lines in the icon.</p></div>
+      <div class="concept"><h3>2 · Twelve Hours</h3>
+        <img src="assets/explorations/wordmark-twelve-hours-dark.svg" alt="Twelve Hours wordmark, dark"><img src="assets/explorations/wordmark-twelve-hours-light.svg" alt="Twelve Hours wordmark, light">
+        <p>Widely spaced capitals split by a twelve-hour wheel, with the current double-hour glowing as in Zodiac Hours. A thin band of sky color runs beneath, with 十二时辰.</p></div>
+      <div class="concept"><h3>3 · Sky Serif</h3>
+        <img src="assets/explorations/wordmark-sky-serif-dark.svg" alt="Sky Serif wordmark, dark"><img src="assets/explorations/wordmark-sky-serif-light.svg" alt="Sky Serif wordmark, light">
+        <p>A warm, literary serif filled with an evening-sky gradient, for memories and family stories. A gold star dots the i; four memory stars rest on a horizon line.</p></div>
+    </div>
+
+    <h3 style="margin:clamp(40px,5vw,64px) 0 18px;font-size:28px;font-weight:400">Icon explorations</h3>
+    <div class="concepts icons3">
+      <div class="concept"><h3>A · Sky Dial</h3><img src="assets/explorations/icon-a-sky-dial.svg" alt="Sky Dial icon concept"><p>The clock ring is one full day of sky: night, sunrise, daylight and sunset. A star marks 6 PM.</p></div>
+      <div class="concept chosen"><span class="badge">Selected</span><h3>B · Memory Constellation</h3><img src="assets/explorations/icon-b-memory-constellation.svg" alt="Memory Constellation icon concept"><p>Memory stars in the four category colors join up to form the clock hands on a night sky.</p></div>
+      <div class="concept"><h3>C · Zodiac Hour</h3><img src="assets/explorations/icon-c-zodiac-hour.svg" alt="Zodiac Hour icon concept"><p>Twelve double-hours circle 时 (“time”) on a sunset sky. The glowing dot is the current hour.</p></div>
+    </div>
+    <figure style="margin-top:18px"><button class="wide" data-zoom style="max-width:760px;margin:0 auto;display:block"><img src="assets/explorations/icon-refinement.jpg" alt="Original concept B compared with the refined final icon at home-screen sizes" loading="lazy"></button>
+      <figcaption>Refining concept B into the final icon, checked at home-screen sizes</figcaption></figure>
+  </div>
+</div></section>
+
+<!-- 07 · REFLECTION AND CREDITS -->
+<section class="band" id="reflection"><div class="wrap">
+  <div class="head"><div><div class="kicker">Reflection and credits</div><h2>Looking back</h2></div>
+    <p class="muted">What worked, what did not, where Twelve Skies goes next, and how AI fit into the process.</p></div>
+
+  <div class="refl">
+    <div class="panel" style="--c:var(--gold)"><h3>What worked</h3><p>The changing sky colors helped make time more visual and engaging. The Time Constellation and Family Traditions features made the app more personal and meaningful. My research and feedback helped me connect everyday time with cultural traditions and personal memories.</p></div>
+    <div class="panel" style="--c:var(--pink)"><h3>What did not work</h3><p>My initial design focused mainly on changing colors and displaying time. It did not provide enough meaningful interaction for users. I also needed to improve the mobile layout and make the relationship between time and cultural traditions clearer.</p></div>
+    <div class="panel" style="--c:var(--blue)"><h3>What I would do next</h3><p>In the future, I would like to explore more cultural traditions and improve the memory-saving experience. I would also conduct more user testing to improve accessibility and usability.</p></div>
+    <div class="panel" style="--c:var(--lav)"><h3>How I used AI</h3><p>I used Claude to generate and refine app prototypes, explore interface designs, develop interactions, create branding explorations, and assist with coding. I used my own research, sketches, and feedback to guide the design decisions. I reviewed the generated results and revised my prompts throughout the design process.</p></div>
+  </div>
+
+  <h3 style="margin:clamp(40px,5vw,64px) 0 18px;font-size:28px;font-weight:400">Resources &amp; credits</h3>
+  <div class="credits">
+    <dl class="panel">
+      <dt>Designer</dt><dd>Shuping Yu</dd>
+      <dt>Course</dt><dd>UC Davis DES 112 — Fall 2026</dd>
+      <dt>GitHub repository</dt><dd><a data-link="GITHUB_REPO_URL" href="#">github.com/des112-f26/des112-twelve-skies</a></dd>
+      <dt>Are.na research board</dt><dd><a data-link="ARENA_URL" href="#">are.na/ui-ux-uc-davis-v4s7pns60my/timeline-q7qish6bdfk</a></dd>
+    </dl>
+    <div class="pending"><strong>Research image references</strong><br>To add: each image's name, its creator when known, and its source link.</div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap foot">
+  <img src="assets/brand/app-icon-1024.png" alt="" class="ficon">
+  <div>
+    <img src="assets/brand/wordmark-constellation-dark.svg" alt="Twelve Skies" class="fmark">
+    <p class="muted" style="margin:6px 0 0">Designed by Shuping Yu · UC Davis DES 112 · Fall 2026</p>
+  </div>
+  <div class="btns" style="margin:0">
+    <a class="btn primary" data-link="LIVE_DEMO_URL" href="#">Live Demo</a>
+    <a class="btn" data-link="GITHUB_REPO_URL" href="#">GitHub</a>
+    <a class="btn" data-link="ARENA_URL" href="#">Are.na</a>
+    <a class="btn" href="#top">Back to top ↑</a>
+  </div>
+</div></footer>
+
+<dialog id="fv" class="fv" aria-label="User flow diagram">
+  <div class="fvbar"><button type="button" id="fvzoom">Zoom in</button><span>Scroll or drag to move around</span><button type="button" id="fvclose" aria-label="Close">×</button></div>
+  <div class="fvscroll" id="fvscroll"><img data-src="assets/process/user-flow-diagram.png" alt="Twelve Skies user flow diagram, full size" id="fvimg"></div>
+</dialog>
+<dialog id="lb"><button aria-label="Close">×</button><img alt=""></dialog>
+
+<script src="assets/qr.js"></script>
+<script>
+{
+/* ============ EDIT BEFORE PUBLISHING ============
+   Paste the final links here. Every button and the QR code update from these. */
+const LINKS = {
+  LIVE_DEMO_URL:   "https://des112-f26.github.io/des112-twelve-skies/app/",   // the live app (docs/app/), not this site.
+  GITHUB_REPO_URL: "https://github.com/des112-f26/des112-twelve-skies",
+  ARENA_URL:       "https://www.are.na/ui-ux-uc-davis-v4s7pns60my/timeline-q7qish6bdfk"
+};
+/* ================================================= */
+
+for (const a of document.querySelectorAll('[data-link]')) {
+  const url = LINKS[a.dataset.link];
+  if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; }
+  else { a.setAttribute('aria-disabled', 'true'); a.title = 'Link not set yet'; }
+}
+
+const qr = document.getElementById('qr'), demo = LINKS.LIVE_DEMO_URL;
+if (demo && window.QRCode) {
+  const q = new QRCode(-1, QRErrorCorrectLevel.M); q.addData(demo); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  // 4-module quiet zone, as the QR standard asks, so phone cameras lock on quickly
+  qr.innerHTML = `<svg viewBox="-4 -4 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#1D1850" d="${d}"/></svg>`;
+  qr.classList.remove('empty');
+  document.getElementById('qrurl').textContent = demo;
+}
+
+const fv=document.getElementById('fv'),fvs=document.getElementById('fvscroll'),fvz=document.getElementById('fvzoom'),fvi=document.getElementById('fvimg');
+const setZoom=(on,cx,cy)=>{const r=fvs.getBoundingClientRect();const fx=cx==null?.5:(cx-r.left+fvs.scrollLeft)/fvs.scrollWidth,fy=cy==null?.5:(cy-r.top+fvs.scrollTop)/fvs.scrollHeight;fvs.classList.toggle('zoomed',on);fvz.textContent=on?'Fit to screen':'Zoom in';if(on){fvs.scrollLeft=fx*fvs.scrollWidth-fvs.clientWidth/2;fvs.scrollTop=fy*fvs.scrollHeight-fvs.clientHeight/2;}};
+document.getElementById('flowopen').onclick=()=>{if(!fvi.src)fvi.src=fvi.dataset.src;fv.showModal();setZoom(false);};
+document.getElementById('fvclose').onclick=()=>fv.close();
+fvz.onclick=()=>setZoom(!fvs.classList.contains('zoomed'));
+let drag=null,moved=false;
+fvs.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;drag={x:e.clientX,y:e.clientY,l:fvs.scrollLeft,t:fvs.scrollTop};moved=false;});
+window.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;fvs.scrollLeft=drag.l-dx;fvs.scrollTop=drag.t-dy;});
+window.addEventListener('pointerup',()=>{drag=null;});
+fvi.addEventListener('click',e=>{if(!moved&&!fvs.classList.contains('zoomed'))setZoom(true,e.clientX,e.clientY);});
+const lb = document.getElementById('lb'), lbImg = lb.querySelector('img');
+for (const b of document.querySelectorAll('[data-zoom]')) b.addEventListener('click', () => {
+  const i = b.querySelector('img'); lbImg.src = i.src; lbImg.alt = i.alt; lb.showModal();
+});
+lb.addEventListener('click', () => lb.close());
+
+const ivAll=document.getElementById('ivall');
+if(ivAll) ivAll.onclick=()=>{const d=[...document.querySelectorAll('details.iv')];const open=!d.every(x=>x.open);d.forEach(x=>x.open=open);ivAll.textContent=open?'Close all interviews':'Open all interviews';};
+for (const rail of document.querySelectorAll('.rail')) {
+  const step = d => rail.scrollBy({ left: d * (rail.firstElementChild.offsetWidth + 16), behavior: 'smooth' });
+  for (const b of rail.nextElementSibling.querySelectorAll('[data-dir]')) b.onclick = () => step(+b.dataset.dir);
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+  rail.tabIndex = 0;
+}
+}
+</script>
+</body>
+</html>
