@@ -55,9 +55,8 @@ page = f"""<!doctype html>
   /* ---- The app: fixed at iPhone size (390 x 844) on desktop ---- */
   #app {{ position: relative; overflow: hidden; flex-shrink: 0; width: 390px; height: 844px; }}
   /* ---- On a phone the app fills the screen ---- */
-  html.phone, html.phone body {{ overflow: hidden; overscroll-behavior: none; }}   /* no page scrolling or bounce on a phone */
-  html.phone {{ background: var(--ground, #1D1850); }}   /* matches the bottom of the sky, so the edge of the screen blends in */
-  body.phone {{ min-height: 0; background: transparent; }}
+  body.phone {{ position: fixed; top: 0; left: 0; right: 0; overflow: hidden; overscroll-behavior: none; background: transparent; }}   /* one fixed layer: no page scrolling or bounce (needed by Home Screen apps) */
+  html.phone {{ background: var(--ground, #1D1850); }}   /* any edge iOS won't let the app draw matches the ground at the bottom of the sky */
   body.phone .page {{ margin: 0; padding: 0; }}
   body.phone #brand {{ display: none; }}
   #safe-probe {{ position: fixed; top: 0; left: 0; width: 0; height: 100vh; height: 100lvh; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); visibility: hidden; pointer-events: none; }}   /* measures the notch, home bar and screen height */
@@ -125,7 +124,7 @@ page = f"""<!doctype html>
   if (params.get('screen')) props.startScreen = params.get('screen');   // e.g. ?screen=zodiac opens a page directly
   var appHandle = DCLite.start({{ template: document.getElementById('dc-template'), component: Component, mount: app, props: function () {{ return props; }} }});
   var t = null;
-  function onResize() {{ clearTimeout(t); t = setTimeout(function () {{ var nf = frame(); size(nf); Object.assign(props, nf); appHandle.setProps(nf); }}, 80); }}
+  function onResize() {{ clearTimeout(t); t = setTimeout(function () {{ var nf = frame(); if (nf.frameW === props.frameW && nf.frameH === props.frameH && nf.safeTop === props.safeTop && nf.safeBottom === props.safeBottom) return; size(nf); Object.assign(props, nf); appHandle.setProps(nf); }}, 80); }}
   function syncGround() {{
     var stop = app.querySelector('#hillNear stop:last-child');
     if (stop) document.documentElement.style.setProperty('--ground', stop.getAttribute('stop-color'));
