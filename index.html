@@ -31,6 +31,9 @@
   body.phone { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: #1D1850; }
   body.phone .page { margin: 0; padding: 0; }
   body.phone #brand { display: none; }
+  body.standalone #app * { will-change: auto !important; }
+  body.standalone #app [style*="backdrop-filter"] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.standalone #app .sky1, body.standalone #app .sky2, body.standalone #app .starField, body.standalone #app .floater { animation: none !important; }
   .noscript { color: #2B1D45; font: 16px/1.5 system-ui, sans-serif; padding: 24px; max-width: 420px; text-align: center; }
 </style>
 </head>
@@ -2728,7 +2731,8 @@ class Component extends DCLogic {
     var timeFontV = ultra ? 38 : (tiny ? 42 : (compact ? 48 : (roomy ? 64 : 60)));
     var timeH = timeFontV + (ultra ? 0 : 12 + 36);   // time + (gap + capsule)
     var centerGap = tiny ? 22 : (compact ? 26 : (roomy ? 44 : 30));
-    var avail = H - padTop - padBot - headerH - cardH - timeH - centerGap - 8;
+    var safeBudget = this.props.standalone ? (Number(this.props.safeVertical) || 0) + 32 : 0;
+    var avail = H - padTop - padBot - headerH - cardH - timeH - centerGap - 8 - safeBudget;
     var clockSize = Math.round(Math.max(140, Math.min(roomy ? 360 : 330, W * 0.84, avail / 1.075)));
     var use24 = this.state.use24 != null ? this.state.use24 : (this.props.use24h ?? false);
     var showSec = this.state.showSec != null ? this.state.showSec : (this.props.showSeconds ?? true);
@@ -3165,8 +3169,11 @@ class Component extends DCLogic {
   // Phones (and the Home Screen app) fill the screen. Everything else shows the app at exactly 390 x 844.
   var APP_W = 390, APP_H = 844;
   var app = document.getElementById('app');
+  function isStandalone() {
+    return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+  }
   function isPhone() {
-    var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches);
+    var standalone = isStandalone();
     var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
     var shortSide = Math.min(screen.width, screen.height);
     return standalone || (coarse && shortSide < 600);
@@ -3175,8 +3182,19 @@ class Component extends DCLogic {
     var phone = isPhone();
     document.body.classList.toggle('phone', phone);
     document.body.classList.toggle('show-brand', !phone && window.innerHeight >= APP_H + 48 + 64);
-    if (phone) return { frameW: Math.round(window.innerWidth), frameH: Math.round(window.innerHeight) };
-    return { frameW: APP_W, frameH: APP_H };
+    var standalone = isStandalone();
+    document.body.classList.toggle('standalone', standalone);
+    if (standalone) {
+      var probe = document.createElement('div');
+      probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';
+      document.body.appendChild(probe);
+      var cs = getComputedStyle(probe);
+      var safe = (parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+      probe.remove();
+      return { frameW: Math.round(document.body.clientWidth || window.innerWidth), frameH: Math.round(document.body.clientHeight || window.innerHeight), standalone: true, safeVertical: safe };
+    }
+    if (phone) return { frameW: Math.round(window.innerWidth), frameH: Math.round(window.innerHeight), standalone: false, safeVertical: 0 };
+    return { frameW: APP_W, frameH: APP_H, standalone: false, safeVertical: 0 };
   }
   function size(f) { app.style.width = f.frameW + 'px'; app.style.height = f.frameH + 'px'; }
   var params = new URLSearchParams(location.search);
@@ -3185,10 +3203,10 @@ class Component extends DCLogic {
   if (params.get('screen')) props.startScreen = params.get('screen');   // e.g. ?screen=zodiac opens a page directly
   var appHandle = DCLite.start({ template: document.getElementById('dc-template'), component: Component, mount: app, props: function () { return props; } });
   var t = null;
-  function onResize() { clearTimeout(t); t = setTimeout(function () { var nf = frame(); size(nf); appHandle.setProps(nf); }, 80); }
+  function onResize() { clearTimeout(t); t = setTimeout(function () { var nf = frame(); if (nf.frameW === f.frameW && nf.frameH === f.frameH && nf.standalone === f.standalone && nf.safeVertical === f.safeVertical) return; f = nf; size(nf); appHandle.setProps(nf); }, 80); }
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
-  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+  if (window.visualViewport && !isStandalone()) window.visualViewport.addEventListener('resize', onResize);
 })();
 </script>
 </body>
