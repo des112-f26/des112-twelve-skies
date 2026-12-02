@@ -46,7 +46,7 @@ On a phone, open the **app** link (`…/app/`) and use **Share → Add to Home S
 - **On a phone**, the app adapts to the screen: it fills any iPhone or Android screen size and keeps its content clear of the Dynamic Island, the Home Indicator and browser toolbars. On shorter screens it hides a few secondary elements (such as the time-of-day shortcut buttons) so nothing overlaps, and on very short screens the page scrolls instead of cutting anything off. Added to the Home Screen, it opens full screen with the Twelve Skies icon and name, without browser bars.
 - **On a desktop browser**, the app shows as a phone-shaped window up to iPhone 17 Pro Max size (440 × 956 px), centered on a plain white page, and shrinks to fit a smaller browser window. It is never stretched into a desktop layout. When the window is tall enough, the Twelve Skies wordmark appears above the app.
 
-**Customizing the page:** the page around the app is styled near the top of `docs/app/index.html`. Change the white background, the wordmark (`#brand`) or the spacing (`.page`) there.
+**Customizing the page:** the page around the app is styled near the top of `build/build.py`. Change the white background, the wordmark (`#brand`) or the spacing (`.page`) there, then run `python3 build/build.py` to update `docs/app/index.html`.
 
 ## Handy links
 
